@@ -123,21 +123,35 @@
                                 name="filter_ids"
                                 context="{'default_dashboard_id': id}"
                             >
-                                <list editable="bottom">
+                                <list>
                                     <field name="sequence" widget="handle" />
                                     <field name="name" />
-                                    <field
-                                        name="model_id"
-                                        options="{'no_create': True}"
-                                    />
-                                    <field name="model_name" column_invisible="1" />
-                                    <field
-                                        name="domain"
-                                        widget="domain"
-                                        options="{'model': 'model_name', 'in_dialog': True}"
-                                    />
+                                    <field name="model_ids" widget="many2many_tags" />
                                     <field name="default_enabled" />
                                 </list>
+                                <form>
+                                    <group>
+                                        <field name="name" />
+                                        <field name="default_enabled" />
+                                    </group>
+                                    <field name="model_domain_ids">
+                                        <list editable="bottom">
+                                            <field
+                                                name="model_id"
+                                                options="{'no_create': True}"
+                                            />
+                                            <field
+                                                name="model_name"
+                                                column_invisible="1"
+                                            />
+                                            <field
+                                                name="domain"
+                                                widget="domain"
+                                                options="{'model': 'model_name', 'in_dialog': True}"
+                                            />
+                                        </list>
+                                    </field>
+                                </form>
                             </field>
                         </page>
                     </notebook>

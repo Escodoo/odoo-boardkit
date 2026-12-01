@@ -1103,14 +1103,15 @@ class BoardkitDashboardItem(models.Model):
         filter_ids = params.get("filter_ids") or []
         if not filter_ids:
             return []
+        filters = self.dashboard_id.filter_ids.filtered(
+            lambda dashboard_filter: dashboard_filter.id in filter_ids
+        )
+        model_domains = filters.model_domain_ids.filtered(
+            lambda line: line.model_id == self.model_id
+        )
         domain = []
-        filters = self.env["boardkit.dashboard.filter"].browse(filter_ids)
-        for dashboard_filter in filters:
-            if (
-                dashboard_filter.dashboard_id == self.dashboard_id
-                and dashboard_filter.model_name == self.model_name
-            ):
-                domain += self.dashboard_id._eval_domain(dashboard_filter.domain)
+        for line in model_domains:
+            domain += self.dashboard_id._eval_domain(line.domain)
         return domain
 
     def _custom_filters_domain(self, params):

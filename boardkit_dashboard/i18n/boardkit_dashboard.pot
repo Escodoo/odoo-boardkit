@@ -1028,7 +1028,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: boardkit_dashboard
-#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter__domain
+#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter_domain__domain
 #: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_item__domain
 #: model_terms:ir.ui.view,arch_db:boardkit_dashboard.boardkit_dashboard_item_view_form
 msgid "Domain"
@@ -1510,7 +1510,7 @@ msgstr ""
 #. module: boardkit_dashboard
 #. odoo-python
 #: code:addons/boardkit_dashboard/models/boardkit_dashboard_filter.py:0
-msgid "Invalid domain on filter %(name)s: %(error)s"
+msgid "Invalid domain on filter %(name)s for %(model)s: %(error)s"
 msgstr ""
 
 #. module: boardkit_dashboard
@@ -1965,7 +1965,7 @@ msgstr ""
 #. module: boardkit_dashboard
 #. odoo-javascript
 #: code:addons/boardkit_dashboard/static/src/dashboard/custom_filters.xml:0
-#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter__model_id
+#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter_domain__model_id
 #: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_item__model_id
 #: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_item_drill__model_id
 #: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_item_measure__model_id
@@ -1973,7 +1973,7 @@ msgid "Model"
 msgstr ""
 
 #. module: boardkit_dashboard
-#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter__model_name
+#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter_domain__model_name
 #: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_item__model_name
 msgid "Model Name"
 msgstr ""
@@ -2883,7 +2883,7 @@ msgid "The file is not a valid dashboard export."
 msgstr ""
 
 #. module: boardkit_dashboard
-#: model:ir.model.fields,help:boardkit_dashboard.field_boardkit_dashboard_filter__model_id
+#: model:ir.model.fields,help:boardkit_dashboard.field_boardkit_dashboard_filter_domain__model_id
 msgid "The filter is applied to every dashboard item based on this model."
 msgstr ""
 
@@ -3258,4 +3258,25 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/boardkit_dashboard/static/src/dashboard/dashboard_item_card.xml:0
 msgid "vs"
+msgstr ""
+
+#. module: boardkit_dashboard
+#. odoo-python
+#: code:addons/boardkit_dashboard/models/boardkit_dashboard_filter.py:0
+msgid "Add at least one model to the filter."
+msgstr ""
+
+#. module: boardkit_dashboard
+#: model:ir.model.constraint,message:boardkit_dashboard.constraint_boardkit_dashboard_filter_domain_filter_model_uniq
+msgid "Each model can only appear once on a predefined filter."
+msgstr ""
+
+#. module: boardkit_dashboard
+#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter__model_domain_ids
+msgid "Model Domains"
+msgstr ""
+
+#. module: boardkit_dashboard
+#: model:ir.model.fields,field_description:boardkit_dashboard.field_boardkit_dashboard_filter__model_ids
+msgid "Models"
 msgstr ""
