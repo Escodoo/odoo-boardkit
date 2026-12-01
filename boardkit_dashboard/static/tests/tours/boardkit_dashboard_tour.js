@@ -19,17 +19,20 @@ registry.category("web_tour.tours").add("boardkit_dashboard_tour", {
         },
         {
             content: "Activate the predefined filter",
-            trigger: ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
+            trigger:
+                ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
             run: "click",
         },
         {
             content: "Deactivate the pressed filter",
-            trigger: ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='true']",
+            trigger:
+                ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='true']",
             run: "click",
         },
         {
             content: "The filter returns to the unpressed state",
-            trigger: ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
+            trigger:
+                ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
         },
     ],
 });
