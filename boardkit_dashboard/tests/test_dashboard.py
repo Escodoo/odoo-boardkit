@@ -3,6 +3,7 @@
 
 import json
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
@@ -301,8 +302,14 @@ class TestDashboard(BoardkitDashboardCommon):
             {
                 "name": "Companies",
                 "dashboard_id": self.dashboard.id,
-                "model_id": self.env.ref("base.model_res_partner").id,
-                "domain": "[('is_company', '=', True)]",
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": self.env.ref("base.model_res_partner").id,
+                            "domain": "[('is_company', '=', True)]",
+                        }
+                    )
+                ],
                 "default_enabled": False,
             }
         )
@@ -598,9 +605,21 @@ class TestDashboard(BoardkitDashboardCommon):
                 {
                     "name": "Broken",
                     "dashboard_id": self.dashboard.id,
-                    "model_id": self.env.ref("base.model_res_partner").id,
-                    "domain": "[('not_a_field', '=', 1)]",
+                    "model_domain_ids": [
+                        Command.create(
+                            {
+                                "model_id": self.env.ref("base.model_res_partner").id,
+                                "domain": "[('not_a_field', '=', 1)]",
+                            }
+                        )
+                    ],
                 }
+            )
+
+    def test_predefined_filter_requires_a_model(self):
+        with self.assertRaisesRegex(ValidationError, "Add at least one model"):
+            self.env["boardkit.dashboard.filter"].create(
+                {"name": "Empty", "dashboard_id": self.dashboard.id}
             )
 
     def test_item_domain_validation(self):

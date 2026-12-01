@@ -3,7 +3,7 @@
 
 from datetime import datetime, timedelta
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
@@ -403,12 +403,63 @@ class TestItemData(BoardkitDashboardCommon):
             {
                 "name": "Companies",
                 "dashboard_id": self.dashboard.id,
-                "model_id": self.env.ref("base.model_res_partner").id,
-                "domain": "[('is_company', '=', True)]",
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": self.env.ref("base.model_res_partner").id,
+                            "domain": "[('is_company', '=', True)]",
+                        }
+                    )
+                ],
             }
         )
         data = self.tile.get_data({"filter_ids": [dashboard_filter.id]})
         self.assertEqual(data["value"], 2)
+
+    def test_predefined_filter_applies_per_model(self):
+        countries = self._create_item(
+            item_type="tile",
+            model_id=self.env["ir.model"]._get_id("res.country"),
+            domain=repr([("id", "in", (self.country_br | self.country_us).ids)]),
+        )
+        companies = self._create_item(
+            item_type="tile",
+            model_id=self.env["ir.model"]._get_id("res.company"),
+            domain=repr([("id", "=", self.env.company.id)]),
+        )
+        dashboard_filter = self.env["boardkit.dashboard.filter"].create(
+            {
+                "name": "Brazilian companies and country",
+                "dashboard_id": self.dashboard.id,
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": self.tile.model_id.id,
+                            "domain": repr(
+                                [
+                                    ("is_company", "=", True),
+                                    ("country_id", "=", self.country_br.id),
+                                ]
+                            ),
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "model_id": countries.model_id.id,
+                            "domain": "[('code', '=', 'BR')]",
+                        }
+                    ),
+                ],
+            }
+        )
+        items = self.tile | countries | companies
+        for active_ids, expected in (
+            ([], [3, 2, 1]),
+            (dashboard_filter.ids, [1, 1, 1]),
+            ([], [3, 2, 1]),
+        ):
+            data = items.get_items_data(items.ids, {"filter_ids": active_ids})
+            self.assertEqual([data[item.id]["value"] for item in items], expected)
 
     def test_domain_placeholders(self):
         domain = self.dashboard._eval_domain("[('create_uid', '=', uid)]")

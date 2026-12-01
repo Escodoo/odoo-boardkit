@@ -3,7 +3,7 @@
 
 import json
 
-from odoo import http
+from odoo import Command, http
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, new_test_user, tagged
 
@@ -133,8 +133,14 @@ class TestSecurity(BoardkitDashboardCommon):
             {
                 "name": "Companies",
                 "dashboard_id": self.dashboard.id,
-                "model_id": self.env.ref("base.model_res_partner").id,
-                "domain": "[('is_company', '=', True)]",
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": self.env.ref("base.model_res_partner").id,
+                            "domain": "[('is_company', '=', True)]",
+                        }
+                    )
+                ],
             }
         )
         chart = self._create_item(
@@ -178,6 +184,18 @@ class TestSecurity(BoardkitDashboardCommon):
             self.env["boardkit.dashboard.filter"]
             .with_user(self.user)
             .search([("id", "=", dash_filter.id)])
+        )
+        filter_domains = self.env["boardkit.dashboard.filter.domain"]
+        self.assertFalse(
+            filter_domains.with_user(self.user).search(
+                [("filter_id", "=", dash_filter.id)]
+            )
+        )
+        self.assertEqual(
+            filter_domains.with_user(self.manager).search(
+                [("filter_id", "=", dash_filter.id)]
+            ),
+            dash_filter.model_domain_ids,
         )
         self.assertFalse(
             self.env["boardkit.dashboard.item.drill"]

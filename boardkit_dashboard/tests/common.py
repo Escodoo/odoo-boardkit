@@ -224,7 +224,15 @@ class BoardkitTemplateSmokeMixin:
             name = filter_data["name"]
             record = dashboard.filter_ids.filtered(lambda f, n=name: f.name == n)
             self.assertEqual(len(record), 1, f"{dashboard.name}: filter {name}")
-            self._assert_domain_values(dashboard, record.model_id.model, record.domain)
+            self.assertEqual(
+                set(record.model_domain_ids.mapped("model_name")),
+                {
+                    line["model"]
+                    for line in filter_data.get("model_domains", [filter_data])
+                },
+            )
+            for line in record.model_domain_ids:
+                self._assert_domain_values(dashboard, line.model_name, line.domain)
 
     def _assert_domain_values(self, dashboard, model_name, domain_str):
         """Reject selection values the model does not declare.

@@ -154,6 +154,10 @@ Configuration
    ``boardkit_dashboard.data_cache_max_ttl`` (seconds; ``0`` disables
    the cache).
 
+In **Predefined Filters**, open a filter and add one row per model. Set
+the domain on each row using the fields of that model. Users can then
+toggle the filter once for all items based on those models.
+
 Usage
 =====
 
@@ -258,8 +262,8 @@ When configuring a **Map** item:
 - Use the date filter in the top bar to restrict every item that has a
   *Date Field* configured. Choose a preset or a custom range.
 
-- Toggle predefined filters to restrict the items whose model matches
-  the filter model.
+- Toggle a predefined filter to apply the configured domain to items of
+  each linked model.
 
 - Use *Add Filter* to build an ad-hoc filter: pick a model, a field, an
   operator and a value. The filter applies to every item based on that
