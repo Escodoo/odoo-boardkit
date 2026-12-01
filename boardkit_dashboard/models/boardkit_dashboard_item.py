@@ -1762,15 +1762,26 @@ class BoardkitDashboardItem(models.Model):
             interval = GRANULARITY_INTERVAL[granularity]
             locale = babel_locale_parse(get_lang(self.env).code)
             if field.ttype == "datetime":
-                display_value = fields.Datetime.context_timestamp(self, raw)
+                # read_group already returns the start of the period in the
+                # user's timezone (naive): label it as it is, and convert the
+                # bounds back to UTC for the drill-down domain
                 label = babel.dates.format_datetime(
-                    display_value,
+                    raw,
                     format=GRANULARITY_LABEL_FORMAT[granularity],
                     locale=locale,
                 )
+                # same rule as models._read_group_groupby: only the context tz
+                tz_name = self.env.context.get("tz")
+                tz = pytz.timezone(
+                    tz_name if tz_name in pytz.all_timezones_set else "UTC"
+                )
+
+                def to_utc(value):
+                    return tz.localize(value).astimezone(pytz.utc).replace(tzinfo=None)
+
                 leaves = [
-                    (name, ">=", fields.Datetime.to_string(raw)),
-                    (name, "<", fields.Datetime.to_string(raw + interval)),
+                    (name, ">=", fields.Datetime.to_string(to_utc(raw))),
+                    (name, "<", fields.Datetime.to_string(to_utc(raw + interval))),
                 ]
             else:
                 label = babel.dates.format_date(
