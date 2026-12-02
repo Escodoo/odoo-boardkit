@@ -81,7 +81,7 @@ When configuring a **Map** item:
   compress icon to exit. Auto-refresh keeps running while full screen is active.
 - Use the date filter in the top bar to restrict every item that has a _Date Field_
   configured. Choose a preset or a custom range.
-- Toggle predefined filters to restrict the items whose model matches the filter model.
+- Toggle a predefined filter to apply the configured domain to items of each linked model.
 - Use _Add Filter_ to build an ad-hoc filter: pick a model, a field, an operator and a
   value. The filter applies to every item based on that model and shows up as a
   removable chip. Text filters on relational fields match the record display name.

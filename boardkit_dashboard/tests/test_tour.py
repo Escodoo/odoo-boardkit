@@ -1,6 +1,7 @@
 # Copyright 2026 - TODAY, Marcel Savegnago <marcel.savegnago@escodoo.com.br>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from odoo import Command
 from odoo.tests import HttpCase, tagged
 
 
@@ -23,6 +24,17 @@ class TestDashboardTour(HttpCase):
                 "item_type": "tile",
                 "model_id": self.env.ref("base.model_res_partner").id,
                 "aggregation": "count",
+            }
+        )
+        self.env["boardkit.dashboard.filter"].create(
+            {
+                "name": "Tour Filter",
+                "dashboard_id": dashboard.id,
+                "model_domain_ids": [
+                    Command.create(
+                        {"model_id": self.env.ref("base.model_res_partner").id}
+                    )
+                ],
             }
         )
         return dashboard
