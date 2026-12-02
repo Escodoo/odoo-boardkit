@@ -25,4 +25,22 @@ tour.register("boardkit_dashboard_tour", {test: true}, [
         trigger: ".o_boardkit_dashboard .o_boardkit_dashboard_big_value",
         run: waitFor,
     },
+    {
+        content: "Activate the predefined filter",
+        trigger:
+            ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
+        run: "click",
+    },
+    {
+        content: "Deactivate the pressed filter",
+        trigger:
+            ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='true']",
+        run: "click",
+    },
+    {
+        content: "The filter returns to the unpressed state",
+        trigger:
+            ".o_boardkit_dashboard_topbar button.rounded-pill[aria-pressed='false']",
+        run: waitFor,
+    },
 ]);

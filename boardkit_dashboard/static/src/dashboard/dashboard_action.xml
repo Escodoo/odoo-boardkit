@@ -80,6 +80,7 @@
                                 t-key="boardFilter.id"
                                 class="btn btn-sm rounded-pill"
                                 t-att-class="isFilterActive(boardFilter.id) ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-aria-pressed="isFilterActive(boardFilter.id) ? 'true' : 'false'"
                                 t-att-title="boardFilter.model_label"
                                 t-on-click="() => this.toggleFilter(boardFilter.id)"
                             >

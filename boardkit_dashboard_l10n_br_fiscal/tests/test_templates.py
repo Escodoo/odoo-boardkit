@@ -59,7 +59,11 @@ class TestFiscalDashboardTemplates(BoardkitTemplateSmokeMixin, TransactionCase):
         self.assertEqual(rate.model_2_name, "l10n_br_fiscal.document")
 
         outbound = dashboard.filter_ids.filtered(lambda f: f.name == "Outbound")
-        self.assertEqual(outbound.domain, "[('fiscal_operation_type', '=', 'out')]")
+        outbound_domain = outbound.model_domain_ids
+        self.assertEqual(outbound_domain.model_name, "l10n_br_fiscal.document")
+        self.assertEqual(
+            outbound_domain.domain, "[('fiscal_operation_type', '=', 'out')]"
+        )
 
         status_chart = dashboard.item_ids.filtered(
             lambda i: i.name == "Documents by e-Doc State"
