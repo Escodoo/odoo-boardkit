@@ -3,7 +3,7 @@
 
 import json
 
-from odoo import fields, http
+from odoo import Command, fields, http
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 
@@ -28,8 +28,14 @@ class TestExportImport(BoardkitDashboardCommon):
             {
                 "name": "Companies",
                 "dashboard_id": cls.dashboard.id,
-                "model_id": cls.env.ref("base.model_res_partner").id,
-                "domain": "[('is_company', '=', True)]",
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": cls.env.ref("base.model_res_partner").id,
+                            "domain": "[('is_company', '=', True)]",
+                        }
+                    )
+                ],
             }
         )
         cls.dashboard.layout_json = json.dumps(
@@ -56,6 +62,10 @@ class TestExportImport(BoardkitDashboardCommon):
         self.assertEqual(len(imported), 1)
         self.assertEqual(len(imported.item_ids), 2)
         self.assertEqual(len(imported.filter_ids), 1)
+        self.assertEqual(imported.filter_ids.model_domain_ids.model_name, "res.partner")
+        self.assertEqual(
+            imported.filter_ids.model_domain_ids.domain, "[('is_company', '=', True)]"
+        )
         chart = imported.item_ids.filtered(lambda item: item.item_type == "bar")
         self.assertEqual(chart.model_name, "res.partner")
         self.assertEqual(chart.group_by_field_id.name, "country_id")
@@ -68,6 +78,40 @@ class TestExportImport(BoardkitDashboardCommon):
         self.assertEqual(layout[str(tile.id)], {"x": 0, "y": 0, "w": 3, "h": 2})
         # Imported data still computes.
         self.assertEqual(tile.get_data()["value"], 3)
+
+    def test_multimodel_filter_survives_import_and_copy(self):
+        dashboard_filter = self.dashboard.filter_ids
+        dashboard_filter.write(
+            {
+                "sequence": 0,
+                "default_enabled": True,
+                "model_domain_ids": [
+                    Command.create(
+                        {
+                            "model_id": self.env["ir.model"]._get_id("res.country"),
+                            "domain": "[('code', '=', 'BR')]",
+                        }
+                    )
+                ],
+            }
+        )
+        payload = self.dashboard.export_config()
+        boards = self.env["boardkit.dashboard"]
+        imported = boards.browse(boards.import_config(payload))
+        for board in (imported, self.dashboard.copy()):
+            self.assertEqual(len(board.filter_ids), 1)
+            self.assertEqual(board.filter_ids.sequence, 0)
+            self.assertTrue(board.filter_ids.default_enabled)
+            self.assertEqual(
+                {
+                    line.model_name: line.domain
+                    for line in board.filter_ids.model_domain_ids
+                },
+                {
+                    "res.partner": "[('is_company', '=', True)]",
+                    "res.country": "[('code', '=', 'BR')]",
+                },
+            )
 
     def test_description_and_tags_export_import(self):
         tag = self.env["boardkit.dashboard.tag"].create(
