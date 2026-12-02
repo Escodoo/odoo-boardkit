@@ -336,10 +336,8 @@ class BoardkitDashboard(models.Model):
             "date_presets": date_presets,
             "filters": [
                 {
-                    "id": board_filter.id,
-                    "name": board_filter.name,
-                    "model": board_filter.model_name,
-                    "default_enabled": board_filter.default_enabled,
+                    **board_filter._get_config(),
+                    "models": board_filter.model_ids.mapped("model"),
                 }
                 for board_filter in self.filter_ids
             ],
