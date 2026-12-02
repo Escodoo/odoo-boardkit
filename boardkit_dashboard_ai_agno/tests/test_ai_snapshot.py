@@ -3,6 +3,7 @@
 
 from unittest.mock import MagicMock, patch
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
@@ -165,13 +166,30 @@ class TestBoardkitAiSnapshot(TransactionCase):
                 {
                     "name": "Companies",
                     "dashboard_id": self.dashboard.id,
-                    "model_id": self.env.ref("base.model_res_partner").id,
-                    "domain": "[('is_company', '=', True)]",
+                    "model_domain_ids": [
+                        Command.create(
+                            {
+                                "model_id": self.env.ref("base.model_res_partner").id,
+                                "domain": "[('is_company', '=', True)]",
+                            }
+                        ),
+                        Command.create(
+                            {
+                                "model_id": self.env.ref("base.model_res_country").id,
+                                "domain": "[('code', '=', 'BR')]",
+                            }
+                        ),
+                    ],
                 }
             )
         )
 
         def _fake_run(xmlid, record=None, **kwargs):
+            [snapshot_filter] = kwargs["snapshot"]["filters"]
+            self.assertEqual(snapshot_filter["id"], board_filter.id)
+            self.assertCountEqual(
+                snapshot_filter["models"], ["res.partner", "res.country"]
+            )
             return {
                 "body": "<p>Applied this month.</p>",
                 "body_is_html": True,

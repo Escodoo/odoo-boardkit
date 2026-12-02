@@ -39,3 +39,7 @@
    server-side per user for up to that interval. Optionally lower the cap with
    system parameter `boardkit_dashboard.data_cache_max_ttl` (seconds; `0`
    disables the cache).
+
+In **Predefined Filters**, open a filter and add one row per model. Set the domain
+on each row using the fields of that model. Users can then toggle the filter once
+for all items based on those models.

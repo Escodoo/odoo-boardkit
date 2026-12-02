@@ -50,6 +50,14 @@
         >['|', ('dashboard_id.company_id', '=', False), ('dashboard_id.company_id', 'in', company_ids)]</field>
     </record>
 
+    <record id="rule_dashboard_filter_domain_company" model="ir.rule">
+        <field name="name">Dashboard Filter Domain: multi-company</field>
+        <field name="model_id" ref="model_boardkit_dashboard_filter_domain" />
+        <field
+            name="domain_force"
+        >['|', ('filter_id.dashboard_id.company_id', '=', False), ('filter_id.dashboard_id.company_id', 'in', company_ids)]</field>
+    </record>
+
     <record id="rule_dashboard_item_drill_company" model="ir.rule">
         <field name="name">Dashboard Item Drill: multi-company</field>
         <field name="model_id" ref="model_boardkit_dashboard_item_drill" />
@@ -151,6 +159,15 @@
         <field name="groups" eval="[(4, ref('group_dashboard_user'))]" />
     </record>
 
+    <record id="rule_dashboard_filter_domain_group_access_user" model="ir.rule">
+        <field name="name">Dashboard Filter Domain: group access for users</field>
+        <field name="model_id" ref="model_boardkit_dashboard_filter_domain" />
+        <field
+            name="domain_force"
+        >['&amp;', ('filter_id.dashboard_id.active', '=', True), ('filter_id.dashboard_id.published', '=', True), '|', ('filter_id.dashboard_id.group_ids', '=', False), ('filter_id.dashboard_id.group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_dashboard_user'))]" />
+    </record>
+
     <record id="rule_dashboard_filter_group_access_audience" model="ir.rule">
         <field name="name">Dashboard Filter: group access for audience</field>
         <field name="model_id" ref="model_boardkit_dashboard_filter" />
@@ -160,9 +177,25 @@
         <field name="groups" eval="[(4, ref('base.group_user'))]" />
     </record>
 
+    <record id="rule_dashboard_filter_domain_group_access_audience" model="ir.rule">
+        <field name="name">Dashboard Filter Domain: group access for audience</field>
+        <field name="model_id" ref="model_boardkit_dashboard_filter_domain" />
+        <field
+            name="domain_force"
+        >['&amp;', ('filter_id.dashboard_id.active', '=', True), ('filter_id.dashboard_id.published', '=', True), ('filter_id.dashboard_id.group_ids', '!=', False), ('filter_id.dashboard_id.group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
     <record id="rule_dashboard_filter_group_access_manager" model="ir.rule">
         <field name="name">Dashboard Filter: managers see everything</field>
         <field name="model_id" ref="model_boardkit_dashboard_filter" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_dashboard_manager'))]" />
+    </record>
+
+    <record id="rule_dashboard_filter_domain_group_access_manager" model="ir.rule">
+        <field name="name">Dashboard Filter Domain: managers see everything</field>
+        <field name="model_id" ref="model_boardkit_dashboard_filter_domain" />
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('group_dashboard_manager'))]" />
     </record>

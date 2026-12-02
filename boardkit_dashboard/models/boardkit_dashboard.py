@@ -678,14 +678,8 @@ class BoardkitDashboard(models.Model):
             "currency": {"symbol": currency.symbol, "position": currency.position},
             "items": [item._get_config() for item in dashboard.item_ids],
             "filters": [
-                {
-                    "id": f.id,
-                    "name": f.name,
-                    "model": f.model_name,
-                    "model_label": f.model_id.name,
-                    "default_enabled": f.default_enabled,
-                }
-                for f in dashboard.filter_ids
+                dashboard_filter._get_config()
+                for dashboard_filter in dashboard.filter_ids
             ],
         }
 
@@ -884,14 +878,8 @@ class BoardkitDashboard(models.Model):
                     ],
                     "items": items,
                     "filters": [
-                        {
-                            "name": f.name,
-                            "sequence": f.sequence,
-                            "model": f.model_name,
-                            "domain": f.domain,
-                            "default_enabled": f.default_enabled,
-                        }
-                        for f in dashboard.filter_ids
+                        dashboard_filter._export_config()
+                        for dashboard_filter in dashboard.filter_ids
                     ],
                 }
             )
@@ -1114,20 +1102,9 @@ class BoardkitDashboard(models.Model):
                 if item_data.get("layout"):
                     layout[str(item.id)] = item_data["layout"]
             dashboard.layout_json = json.dumps(layout)
-            for filter_data in data.get("filters", []):
-                model = self.env["ir.model"]._get(filter_data.get("model") or "")
-                if not model:
-                    continue
-                self.env["boardkit.dashboard.filter"].create(
-                    {
-                        "dashboard_id": dashboard.id,
-                        "name": filter_data.get("name") or _("Filter"),
-                        "sequence": filter_data.get("sequence") or 10,
-                        "model_id": model.id,
-                        "domain": filter_data.get("domain") or "[]",
-                        "default_enabled": filter_data.get("default_enabled") or False,
-                    }
-                )
+            self.env["boardkit.dashboard.filter"]._import_config(
+                dashboard, data.get("filters", [])
+            )
             dashboards |= dashboard
         return dashboards.ids
 
